@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <!-- Адаптивный вьюпорт с учётом безопасных зон экрана на мобильных устройствах -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Информатика — Квиз, Сборка ПК и Симулятор</title>
+
+  <!-- Шрифт Inter и Tailwind CSS для адаптивных сеток и отступов -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       ДИЗАЙН-ТОКЕНЫ: ТЁМНАЯ ОСНОВА, НЕОНОВЫЕ ВОЛНЫ И ПРОЗРАЧНОЕ СТЕКЛО
+       ========================================================================= */
+    :root {
+      --bg-void: #07080d;
+      --bg-graphite: #0f131d;
+      --surface-glass: rgba(16, 21, 34, 0.34);
+      --surface-glass-hover: rgba(30, 38, 58, 0.52);
+      --surface-inset: rgba(8, 11, 18, 0.48);
+      --border-subtle: rgba(255, 255, 255, 0.24);
+      --border-bright: rgba(165, 243, 252, 0.72);
+      --text-main: #f8fafc;
+      --text-dim: #cbd5e1;
+      --ok-bg: rgba(52, 211, 153, 0.18);
+      --ok-border: rgba(52, 211, 153, 0.8);
+      --ok-fg: #6ee7b7;
+      --err-bg: rgba(251, 113, 133, 0.2);
+      --err-border: rgba(251, 113, 133, 0.82);
+      --err-fg: #fda4af;
+      --info-bg: rgba(255, 255, 255, 0.08);
+      --info-border: rgba(255, 255, 255, 0.26);
+      --radius-2xl: 28px;
+      --radius-xl: 20px;
+      --radius-lg: 15px;
+      --radius-md: 12px;
+      --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-bouncy: cubic-bezier(0.34, 1.68, 0.64, 1);
+      --shadow-card:
+        0 20px 50px rgba(0, 0, 0, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.38),
+        inset 0 -10px 22px rgba(255, 255, 255, 0.05);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      position: relative;
+      padding:
+        max(18px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(56px, calc(env(safe-area-inset-bottom) + 28px))
+        max(14px, env(safe-area-inset-left));
+    }
+
+    button, .tab-card, .topic-tile, .choice-btn, .hw-slot, .wire-btn, select {
+      touch-action: manipulation;
+    }
+
+    /* =========================================================================
+       АНИМИРОВАННЫЕ НЕОНОВЫЕ ВОЛНЫ НА ТЁМНОМ ФОНЕ
+       ========================================================================= */
+    .iphone-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 0%, rgba(34, 211, 238, 0.16), transparent 65%),
+        radial-gradient(ellipse 75% 55% at 85% 20%, rgba(168, 85, 247, 0.16), transparent 65%),
+        linear-gradient(180deg, var(--bg-void) 0%, var(--bg-graphite) 55%, var(--bg-void) 100%);
+    }
+
+    .neon-waves {
+      position: absolute;
+      inset: -25%;
+      filter: blur(26px);
+      opacity: 0.95;
+    }
+
+    .neon-wave {
+      position: absolute;
+      left: -20%;
+      width: 140%;
+      height: 220px;
+      border-radius: 46% 54% 48% 52% / 65% 35% 65% 35%;
+      mix-blend-mode: screen;
+      will-change: transform;
+    }
+
+    .neon-wave--cyan {
+      top: 14%;
+      background: linear-gradient(90deg, transparent 0%, rgba(34, 211, 238, 0.15) 18%, rgba(34, 211, 238, 0.68) 48%, rgba(56, 189, 248, 0.25) 78%, transparent 100%);
+      box-shadow: 0 0 65px rgba(34, 211, 238, 0.45), inset 0 0 35px rgba(165, 243, 252, 0.35);
+      animation: waveFlowA 8.5s ease-in-out infinite;
+    }
+
+    .neon-wave--violet {
+      top: 38%;
+      height: 250px;
+      background: linear-gradient(90deg, transparent 0%, rgba(168, 85, 247, 0.16) 20%, rgba(192, 132, 252, 0.64) 52%, rgba(129, 140, 248, 0.24) 80%, transparent 100%);
+      box-shadow: 0 0 75px rgba(168, 85, 247, 0.42), inset 0 0 35px rgba(233, 213, 255, 0.3);
+      animation: waveFlowB 11s ease-in-out infinite;
+    }
+
+    .neon-wave--magenta {
+      top: 62%;
+      height: 210px;
+      background: linear-gradient(90deg, transparent 0%, rgba(236, 72, 153, 0.14) 22%, rgba(244, 114, 182, 0.56) 50%, rgba(34, 211, 238, 0.24) 82%, transparent 100%);
+      box-shadow: 0 0 70px rgba(236, 72, 153, 0.38), inset 0 0 30px rgba(251, 207, 232, 0.28);
+      animation: waveFlowC 9.8s ease-in-out infinite;
+    }
+
+    @keyframes waveFlowA {
+      0% { transform: translate3d(-4%, -18px, 0) rotate(-3deg) scaleY(0.92); }
+      50% { transform: translate3d(4%, 22px, 0) rotate(2.5deg) scaleY(1.14); }
+      100% { transform: translate3d(-4%, -18px, 0) rotate(-3deg) scaleY(0.92); }
+    }
+
+    @keyframes waveFlowB {
+      0% { transform: translate3d(5%, 16px, 0) rotate(2.5deg) scaleY(1.08); }
+      50% { transform: translate3d(-5%, -24px, 0) rotate(-3deg) scaleY(0.9); }
+      100% { transform: translate3d(5%, 16px, 0) rotate(2.5deg) scaleY(1.08); }
+    }
+
+    @keyframes waveFlowC {
+      0% { transform: translate3d(-3%, 14px, 0) rotate(1.8deg) scaleY(0.95); }
+      50% { transform: translate3d(5%, -18px, 0) rotate(-2.5deg) scaleY(1.12); }
+      100% { transform: translate3d(-3%, 14px, 0) rotate(1.8deg) scaleY(0.95); }
+    }
+
+    /* =========================================================================
+       СТЕКЛЯННЫЕ ПАНЕЛИ (БЕЗ БЕГУЩЕГО БЛИКА ::after) И АНИМАЦИИ
+       ========================================================================= */
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .glass-panel {
+      position: relative;
+      background:
+        radial-gradient(120% 70% at 50% 105%, rgba(255, 255, 255, 0.14), transparent 62%),
+        var(--surface-glass);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: transform 0.3s var(--ease-bouncy), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.3s ease;
+    }
+
+    @keyframes cuteBounceIdle {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-7px) rotate(-2.5deg); }
+      50% { transform: translateY(0) rotate(0deg); }
+      75% { transform: translateY(-6px) rotate(2.5deg); }
+    }
+
+    @keyframes franticJitter {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1.05); }
+      20% { transform: translate(-6px, -4px) rotate(-5deg) scale(1.07); }
+      40% { transform: translate(6px, -3px) rotate(5deg) scale(1.07); }
+      60% { transform: translate(-5px, 3px) rotate(-4deg) scale(1.06); }
+      80% { transform: translate(5px, -2px) rotate(4deg) scale(1.06); }
+      100% { transform: translate(0, -6px) rotate(0deg) scale(1.05); }
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-11px) rotate(-2deg); }
+      40% { transform: translateX(11px) rotate(2deg); }
+      60% { transform: translateX(-8px) rotate(-1.5deg); }
+      80% { transform: translateX(8px) rotate(1.5deg); }
+    }
+
+    @keyframes rightPop {
+      0% { transform: scale(0.95); }
+      45% { transform: scale(1.045) translateY(-3px); }
+      75% { transform: scale(0.99); }
+      100% { transform: scale(1.02); }
+    }
+
+    @keyframes badgeFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.08); }
+    }
+
+    @keyframes panelEntrance {
+      0% { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.94) rotate(-1.2deg); }
+      65% { opacity: 1; transform: translate3d(0, -5px, 0) scale(1.015) rotate(0.5deg); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+    }
+
+    .header-card {
+      border-radius: var(--radius-2xl);
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+      animation: panelEntrance 0.55s var(--ease-bouncy);
+    }
+
+    .header-kicker { font-size: 11.5px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: #67e8f9; margin-bottom: 4px; }
+    .header-title { font-size: 23px; font-weight: 700; letter-spacing: -0.02em; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .score-pill {
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 650;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      animation: badgeFloat 1.9s ease-in-out infinite;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 10px 16px;
+      min-height: 40px;
+      font-size: 13.5px;
+      font-weight: 550;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      transition: transform 0.24s var(--ease-bouncy), background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .pill-btn:active:not(:disabled) { transform: scale(0.92); }
+    .pill-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+    .pill-btn--solid { background: rgba(168, 85, 247, 0.24); border-color: rgba(255, 255, 255, 0.42); font-weight: 650; }
+
+    .tabs-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 700px) { .tabs-row { grid-template-columns: 1fr; gap: 10px; } }
+
+    .tab-card { border-radius: var(--radius-xl); padding: 14px 18px; text-align: left; cursor: pointer; color: var(--text-main); }
+    .tab-card:active { transform: scale(0.95); }
+    .tab-card.is-active {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), 0 0 28px rgba(34, 211, 238, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      animation: cuteBounceIdle 2.2s ease-in-out infinite;
+    }
+    .tab-card__title { display: block; font-size: 14.5px; font-weight: 650; }
+    .tab-card__sub { display: block; font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+    .topic-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 760px) { .topic-strip { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+
+    .topic-tile {
+      border-radius: var(--radius-xl);
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-main);
+      animation: cuteBounceIdle 2.4s ease-in-out infinite;
+    }
+    .topic-tile:nth-child(2) { animation-delay: 0.22s; }
+    .topic-tile:nth-child(3) { animation-delay: 0.44s; }
+    .topic-tile:nth-child(4) { animation-delay: 0.66s; }
+    .topic-tile:active { transform: scale(0.93); }
+    .topic-tile.is-active {
+      background: rgba(168, 85, 247, 0.16);
+      border-color: rgba(255, 255, 255, 0.52);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5), 0 0 24px rgba(168, 85, 247, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.42);
+    }
+    .topic-tile__thumb {
+      height: 58px;
+      border-radius: var(--radius-md);
+      background: var(--surface-inset);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      transition: transform 0.28s var(--ease-bouncy), border-color 0.2s ease;
+    }
+    .topic-tile__name { font-size: 13px; font-weight: 650; }
+    .topic-tile__meta { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
+
+    .workspace-card { border-radius: var(--radius-2xl); padding: 26px; }
+    .fade-in { animation: panelEntrance 0.42s var(--ease-bouncy); }
+
+    .meter-track { width: 100%; height: 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18); overflow: hidden; margin: 10px 0 20px; }
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22d3ee, #c084fc, #f472b6);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
+      transition: width 0.5s var(--ease-bouncy);
+      animation: badgeFloat 2.2s ease-in-out infinite;
+    }
+
+    .q-layout { display: grid; grid-template-columns: 160px 1fr; gap: 20px; align-items: center; margin-bottom: 20px; }
+    @media (max-width: 640px) { .q-layout { grid-template-columns: 1fr; gap: 14px; } }
+
+    .q-art {
+      height: 124px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), var(--surface-inset));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: cuteBounceIdle 2.5s ease-in-out infinite;
+      transition: transform 0.3s var(--ease-bouncy);
+    }
+
+    .badge-tag { display: inline-block; font-size: 12px; color: #f8fafc; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.26); padding: 4px 11px; border-radius: 999px; margin-bottom: 10px; }
+    .section-heading { font-size: 20px; line-height: 1.38; font-weight: 650; }
+
+    .choices-list { display: grid; gap: 10px; margin-bottom: 16px; }
+    .choice-btn {
+      width: 100%;
+      min-height: 52px;
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      color: var(--text-main);
+      font-size: 15px;
+      line-height: 1.35;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.25s var(--ease-bouncy), background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .choice-btn:active:not(:disabled) { transform: scale(0.96); }
+    .choice-btn:disabled { cursor: default; }
+
+    .choice-key {
+      width: 28px; height: 28px; flex-shrink: 0; border-radius: 9px;
+      display: grid; place-items: center; font-size: 12px; font-weight: 650;
+      color: var(--text-dim); background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: transform 0.25s var(--ease-bouncy);
+    }
+
+    .choice-btn.is-right { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-fg); animation: rightPop 0.45s var(--ease-bouncy) forwards; }
+    .choice-btn.is-wrong { background: var(--err-bg); border-color: var(--err-border); color: var(--err-fg); animation: wrongShake 0.42s var(--ease-ios) forwards; }
+
+    .notice-box { border-radius: var(--radius-lg); padding: 13px 16px; font-size: 14px; line-height: 1.5; margin: 14px 0; animation: panelEntrance 0.36s var(--ease-bouncy); }
+    .notice-box--ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-fg); }
+    .notice-box--err { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-fg); }
+    .notice-box--info { background: var(--info-bg); border: 1px solid var(--info-border); color: var(--text-main); }
+
+    .action-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+
+    /* =========================================================================
+       3D-ПЕРСПЕКТИВНЫЙ ВИЗУАЛИЗАТОР СБОРКИ ПК (ВДОХНОВЛЕНО РЕФЕРЕНСОМ)
+       ========================================================================= */
+    .pc-layout { display: grid; grid-template-columns: 1.25fr 0.85fr; gap: 20px; align-items: start; }
+    @media (max-width: 820px) { .pc-layout { grid-template-columns: 1fr; } }
+
+    .field-block { margin-bottom: 12px; }
+    .field-label { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 5px; }
+    .field-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(12, 16, 26, 0.82);
+      color: var(--text-main);
+      font-size: 14.5px;
+      transition: border-color 0.2s ease;
+    }
+    .field-select:focus { outline: none; border-color: var(--border-bright); }
+
+    .bench-card {
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      background: rgba(10, 12, 18, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22);
+    }
+
+    .build-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .build-status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--text-main);
+    }
+
+    .status-chip--ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-fg);
+    }
+
+    .status-chip--warn {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-fg);
+    }
+
+    /* Перспективная сцена корпуса с сеткой пола и перетаскиванием угла обзора */
+    .stage-3d-viewport {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background:
+        radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.08), transparent 55%),
+        linear-gradient(180deg, #07080b 0%, #0d1017 62%, #06070a 100%);
+      perspective: 980px;
+      margin-bottom: 12px;
+    }
+
+    .stage-3d-viewport:active {
+      cursor: grabbing;
+    }
+
+    .stage-3d-floor {
+      position: absolute;
+      left: -25%;
+      right: -25%;
+      bottom: -36%;
+      height: 62%;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+      background-size: 34px 34px;
+      transform: rotateX(68deg);
+      transform-origin: center top;
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 10%, transparent 92%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 10%, transparent 92%);
+      pointer-events: none;
+    }
+
+    .stage-3d-rig {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out;
+    }
+
+    /* Корпус ПК в 3D-перспективе с верхними вентиляторами, платой, RAM и GPU */
+    .pc-chassis-3d {
+      position: relative;
+      width: min(275px, 78%);
+      height: 248px;
+      border-radius: 16px;
+      background: linear-gradient(155deg, rgba(42, 47, 61, 0.62), rgba(14, 17, 25, 0.88));
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      box-shadow:
+        0 26px 50px rgba(0, 0, 0, 0.72),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform-style: preserve-3d;
+    }
+
+    .pc-chassis-3d.is-glass-open {
+      border-style: dashed;
+      background: linear-gradient(155deg, rgba(42, 47, 61, 0.32), rgba(14, 17, 25, 0.64));
+    }
+
+    .top-fans-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 5px 6px;
+      border-radius: 10px;
+      background: rgba(9, 11, 17, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .fan-ring {
+      height: 26px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid var(--accent-rgb, rgba(251, 146, 60, 0.85));
+      box-shadow: 0 0 10px var(--accent-glow, rgba(251, 146, 60, 0.32));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .chassis-interior {
+      position: relative;
+      flex: 1;
+      margin: 8px 0;
+      border-radius: 12px;
+      background: rgba(10, 12, 19, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .upper-hw-row {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .hw-slot {
+      border-radius: 10px;
+      border: 1px dashed rgba(255, 255, 255, 0.42);
+      background: rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 650;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 5px;
+      text-align: center;
+      transition: transform 0.24s var(--ease-bouncy), background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hw-slot:active { transform: scale(0.93); }
+
+    .hw-slot.is-mounted {
+      border-style: solid;
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-fg);
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.22);
+      animation: rightPop 0.38s var(--ease-bouncy);
+    }
+
+    .gpu-shroud-slot {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px dashed rgba(255, 255, 255, 0.44);
+      background: rgba(255, 255, 255, 0.07);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 8px;
+      transition: transform 0.24s var(--ease-bouncy), background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .gpu-shroud-slot:active { transform: scale(0.95); }
+
+    .gpu-shroud-slot.is-mounted {
+      border-style: solid;
+      background: linear-gradient(90deg, rgba(30, 35, 48, 0.92), rgba(45, 52, 70, 0.92));
+      border-color: var(--accent-rgb, rgba(251, 146, 60, 0.85));
+      box-shadow: 0 0 18px var(--accent-glow, rgba(251, 146, 60, 0.3));
+      color: #ffffff;
+      animation: rightPop 0.38s var(--ease-bouncy);
+    }
+
+    .psu-shroud-bar {
+      height: 24px;
+      border-radius: 8px;
+      background: rgba(9, 11, 17, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .stage-dock-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .dock-btn {
+      appearance: none;
+      padding: 7px 12px;
+      min-height: 36px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.22s var(--ease-bouncy), background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .dock-btn:active { transform: scale(0.93); }
+    .dock-btn.is-on {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: var(--border-bright);
+    }
+
+    .stat-row { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); font-size: 14px; gap: 10px; }
+    .stat-row:last-of-type { border-bottom: none; }
+
+    .compat-stack { margin-top: 12px; display: grid; gap: 8px; }
+    .compat-note { padding: 10px 12px; border-radius: var(--radius-md); font-size: 12.5px; line-height: 1.4; }
+    .compat-note--ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok-fg); }
+    .compat-note--err { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-fg); }
+
+    /* =========================================================================
+       СИМУЛЯТОР ПЛАТЫ И ОБЖИМА КАБЕЛЯ T568B
+       ========================================================================= */
+    .mobo-sim-box { position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 210px; max-height: 320px; border-radius: var(--radius-lg); background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(10, 13, 21, 0.65)); border: 1px solid rgba(255, 255, 255, 0.24); margin-bottom: 14px; }
+    .wire-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .wire-btn { padding: 10px 13px; min-height: 40px; border-radius: var(--radius-md); border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(255, 255, 255, 0.09); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24); color: var(--text-main); font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: transform 0.24s var(--ease-bouncy), background-color 0.2s ease; }
+    .wire-btn:active:not(:disabled) { transform: scale(0.92); }
+    .wire-btn:disabled { opacity: 0.35; cursor: default; }
+    .wire-swatch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.45); }
+
+    .result-center { text-align: center; padding: 8px 0; }
+    .score-circle { width: 120px; height: 120px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; font-weight: 700; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.42); box-shadow: 0 0 28px rgba(34, 211, 238, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.35); animation: badgeFloat 2s ease-in-out infinite; }
+    .review-stack { text-align: left; margin: 22px 0; display: grid; gap: 10px; }
+    .review-card { padding: 13px 16px; border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.18); font-size: 13.5px; line-height: 1.45; }
+
+    /* Интерактивные наведения включаем только для устройств с курсором */
+    @media (hover: hover) {
+      .pill-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); border-color: var(--border-bright); transform: translateY(-4px) scale(1.08) rotate(-2deg); }
+      .tab-card:hover { transform: translateY(-6px) scale(1.03) rotate(-1.2deg); background: var(--surface-glass-hover); border-color: var(--border-bright); }
+      .topic-tile:hover { background: var(--surface-glass-hover); border-color: var(--border-bright); animation: franticJitter 0.38s var(--ease-bouncy) infinite; }
+      .topic-tile:hover .topic-tile__thumb { transform: scale(1.16) rotate(-7deg); border-color: rgba(255, 255, 255, 0.55); }
+      .q-art:hover { animation: franticJitter 0.38s var(--ease-bouncy) infinite; }
+      .choice-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.15); border-color: var(--border-bright); transform: translate3d(13px, -3px, 0) scale(1.02) rotate(-0.8deg); }
+      .choice-btn:hover:not(:disabled) .choice-key { transform: scale(1.22) rotate(-10deg); color: var(--text-main); }
+      .hw-slot:hover, .gpu-shroud-slot:hover { background: rgba(255, 255, 255, 0.16); border-color: var(--border-bright); transform: scale(1.02); }
+      .compat-note:hover { transform: translateX(8px) scale(1.02); }
+      .wire-btn:hover:not(:disabled) { transform: translateY(-4px) scale(1.1) rotate(-3deg); background: rgba(255, 255, 255, 0.18); }
+      .dock-btn:hover { background: rgba(255, 255, 255, 0.15); border-color: var(--border-bright); transform: translateY(-2px); }
+    }
+
+    @media (max-width: 600px) {
+      .header-card { border-radius: 22px; padding: 16px; gap: 12px; }
+      .header-title { font-size: 19px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .header-actions .pill-btn { flex: 1 1 auto; }
+      .workspace-card { border-radius: 22px; padding: 18px 15px; }
+      .section-heading { font-size: 17.5px; }
+      .choice-btn { padding: 12px 13px; font-size: 14.5px; gap: 11px; }
+      .bench-card { padding: 14px; }
+      .stage-3d-viewport { height: 295px; }
+      .neon-waves { filter: blur(22px); }
+      .neon-wave { height: 170px; }
+      .neon-wave--violet { height: 190px; }
+      .neon-wave--magenta { height: 165px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Анимированные неоновые волны позади прозрачного стекла -->
+  <div class="iphone-backdrop" aria-hidden="true">
+    <div class="neon-waves">
+      <div class="neon-wave neon-wave--cyan"></div>
+      <div class="neon-wave neon-wave--violet"></div>
+      <div class="neon-wave neon-wave--magenta"></div>
+    </div>
+  </div>
+
+  <div class="shell" id="appRoot">
+    <!-- Верхняя стеклянная панель управления -->
+    <header class="header-card glass-panel">
+      <div>
+        <div class="header-kicker">Информатика • Интерактивный практикум</div>
+        <h1 class="header-title">Квиз, сборка ПК и симулятор</h1>
+      </div>
+      <div class="header-actions">
+        <span class="score-pill" id="quizScoreBadge">Баллы квиза: 0/8</span>
+        <button class="pill-btn" id="soundBtn" type="button" aria-pressed="true">Звук: вкл</button>
+        <button class="pill-btn" id="resetBtn" type="button">Сброс раздела</button>
+      </div>
+    </header>
+
+    <!-- Навигация по разделам -->
+    <nav class="tabs-row" aria-label="Разделы сайта">
+      <button class="tab-card glass-panel is-active" type="button" data-mode="quiz">
+        <span class="tab-card__title">01. Тест-квиз</span>
+        <span class="tab-card__sub">8 вопросов, подсказки и разбор</span>
+      </button>
+      <button class="tab-card glass-panel" type="button" data-mode="pc">
+        <span class="tab-card__title">02. Сборка ПК</span>
+        <span class="tab-card__sub">3D-перспектива, слоты и совместимость</span>
+      </button>
+      <button class="tab-card glass-panel" type="button" data-mode="sim">
+        <span class="tab-card__title">03. Симулятор</span>
+        <span class="tab-card__sub">Узлы платы и распиновка T568B</span>
+      </button>
+    </nav>
+
+    <!-- Быстрый выбор тем квиза -->
+    <section class="topic-strip" id="topicStrip" aria-label="Темы квиза">
+      <button class="topic-tile glass-panel is-active" type="button" data-qindex="0">
+        <div class="topic-tile__thumb"><span class="font-mono font-bold">01</span></div>
+        <div class="topic-tile__name">Системы счисления</div>
+        <div class="topic-tile__meta">Вопросы 1–2</div>
+      </button>
+      <button class="topic-tile glass-panel" type="button" data-qindex="2">
+        <div class="topic-tile__thumb"><span class="font-mono font-bold">CPU</span></div>
+        <div class="topic-tile__name">Железо и ОС</div>
+        <div class="topic-tile__meta">Вопросы 3–4</div>
+      </button>
+      <button class="topic-tile glass-panel" type="button" data-qindex="4">
+        <div class="topic-tile__thumb"><span class="font-mono font-bold">NET</span></div>
+        <div class="topic-tile__name">Сети и данные</div>
+        <div class="topic-tile__meta">Вопросы 5–6</div>
+      </button>
+      <button class="topic-tile glass-panel" type="button" data-qindex="6">
+        <div class="topic-tile__thumb"><span class="font-mono font-bold">&lt;/&gt;</span></div>
+        <div class="topic-tile__name">Алгоритмы и код</div>
+        <div class="topic-tile__meta">Вопросы 7–8</div>
+      </button>
+    </section>
+
+    <!-- Рабочая область активного модуля -->
+    <main class="workspace-card glass-panel" id="workspace"></main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         ДАННЫЕ КУРСА ИНФОРМАТИКИ, КОМПЛЕКТУЮЩИХ И СЕТЕВЫХ СИМУЛЯЦИЙ
+         ===================================================================== */
+      const QUESTIONS = [
+        { topic: "Системы счисления", art: "10110₂", question: "Какое десятичное число соответствует двоичному 10110₂?", options: ["18", "22", "26", "30"], answer: 1, hint: "Сложи веса единиц: 16 + 0 + 4 + 2 + 0.", explain: "10110₂ = 1·16 + 0·8 + 1·4 + 1·2 + 0·1 = 22." },
+        { topic: "Системы счисления", art: "0xF", question: "Какой цифре в шестнадцатеричной системе соответствует значение 15?", options: ["A", "C", "E", "F"], answer: 3, hint: "После цифр 0–9 идут латинские буквы начиная с A (10).", explain: "10 = A, 11 = B, 12 = C, 13 = D, 14 = E, 15 = F." },
+        { topic: "Архитектура ПК", art: "RAM", question: "Какая память очищается при отключении питания компьютера?", options: ["SSD-накопитель", "Оперативная память (RAM)", "BIOS/UEFI", "Жёсткий диск (HDD)"], answer: 1, hint: "Эта память хранит данные активных программ во время работы.", explain: "Оперативная память (RAM) энергозависима: при снятии питания данные стираются." },
+        { topic: "Операционные системы", art: "OS", question: "За что в первую очередь отвечает ядро операционной системы?", options: ["За оформление иконок и обоев", "За доступ процессов к процессору, памяти и устройствам", "За проверку орфографии в тексте", "За сжатие архивов"], answer: 1, hint: "Ядро — посредник между программами и аппаратной частью.", explain: "Ядро управляет процессами, памятью и устройствами ввода-вывода." },
+        { topic: "Компьютерные сети", art: "DNS", question: "Какой протокол отвечает за преобразование доменных имён в IP-адреса?", options: ["HTTP", "FTP", "DNS", "SMTP"], answer: 2, hint: "Название переводится как «система доменных имён».", explain: "DNS сопоставляет адреса вроде example.com с числовыми IP-адресами." },
+        { topic: "Кодирование информации", art: "8 bit", question: "Сколько бит содержится в одном байте в классической системе?", options: ["4 бита", "8 бит", "16 бит", "1024 бита"], answer: 1, hint: "Базовая единица в большинстве архитектур.", explain: "1 байт = 8 бит." },
+        { topic: "Алгоритмы", art: "FIN", question: "Какое свойство алгоритма означает, что он должен завершиться за конечное число шагов?", options: ["Дискретность", "Массовость", "Конечность (результативность)", "Понятность"], answer: 2, hint: "Алгоритм не должен зацикливаться навечно.", explain: "Свойство конечности гарантирует, что выполнение завершится и даст результат." },
+        { topic: "Программирование", art: "LIFO", question: "Какая структура данных работает по принципу LIFO («последним пришёл — первым вышел»)?", options: ["Очередь", "Стек", "Массив", "Граф"], answer: 1, hint: "Стопка тарелок: берём сверху ту, что положили последней.", explain: "Стек (Stack) работает по принципу LIFO: верхний элемент снимается первым." }
+      ];
+
+      const PC_PARTS = {
+        cpu: [
+          { id: "r5_5600", name: "Ryzen 5 5600", socket: "AM4", price: 10500, tdp: 65, score3d: 18400 },
+          { id: "r7_5700x3d", name: "Ryzen 7 5700X3D", socket: "AM4", price: 21500, tdp: 105, score3d: 24800 },
+          { id: "i5_12400f", name: "Core i5-12400F", socket: "LGA1700", price: 12000, tdp: 65, score3d: 19600 },
+          { id: "r5_7500f", name: "Ryzen 5 7500F", socket: "AM5", price: 15500, tdp: 65, score3d: 25600 }
+        ],
+        mobo: [
+          { id: "b550_plus", name: "B550 Gaming Plus (DDR4)", socket: "AM4", ram: "DDR4", price: 12500, tdp: 15 },
+          { id: "b660_d4", name: "B660M Pro (DDR4)", socket: "LGA1700", ram: "DDR4", price: 10500, tdp: 15 },
+          { id: "b650_d5", name: "B650 Gaming WiFi (DDR5)", socket: "AM5", ram: "DDR5", price: 16500, tdp: 20 }
+        ],
+        ram: [
+          { id: "ddr4_32", name: "32 ГБ DDR4 3200 МГц", ram: "DDR4", price: 6800, tdp: 8 },
+          { id: "ddr5_32", name: "32 ГБ DDR5 6000 МГц", ram: "DDR5", price: 11200, tdp: 10 }
+        ],
+        gpu: [
+          { id: "rtx3060", name: "GeForce RTX 3060 12 ГБ", price: 27000, tdp: 170, score3d: 22100 },
+          { id: "rx6600", name: "Radeon RX 6600 8 ГБ", price: 21500, tdp: 132, score3d: 19400 },
+          { id: "rtx4060", name: "GeForce RTX 4060 8 ГБ", price: 31000, tdp: 115, score3d: 28160 }
+        ],
+        psu: [
+          { id: "psu_550", name: "БП 550W Bronze", watts: 550, price: 4500 },
+          { id: "psu_750", name: "БП 750W Bronze", watts: 750, price: 6400 }
+        ],
+        case: [
+          { id: "case_mesh", name: "Корпус ATX Mesh Midi-Tower", price: 5200 }
+        ]
+      };
+
+      const RGB_THEMES = [
+        { id: "amber", label: "Amber", color: "rgba(251, 146, 60, 0.9)", glow: "rgba(251, 146, 60, 0.35)" },
+        { id: "ice", label: "Ice White", color: "rgba(226, 232, 240, 0.9)", glow: "rgba(226, 232, 240, 0.3)" },
+        { id: "cyan", label: "Cyan", color: "rgba(34, 211, 238, 0.9)", glow: "rgba(34, 211, 238, 0.35)" }
+      ];
+
+      const MOBO_TASKS = [
+        { target: "cpu", prompt: "Найди и нажми на процессорный сокет и зону питания VRM", explain: "Сокет CPU расположен в верхней части платы рядом с радиаторами VRM." },
+        { target: "ram", prompt: "Нажми на слоты оперативной памяти (DIMM)", explain: "Слоты ОЗУ стоят вертикально справа от сокета процессора." },
+        { target: "pcie", prompt: "Нажми на основной слот видеокарты PCIe x16", explain: "Длинный слот PCIe x16 предназначен для видеокарты." },
+        { target: "m2", prompt: "Нажми на разъём накопителя M.2 NVMe", explain: "Слот M.2 предназначен для компактных NVMe SSD." }
+      ];
+
+      const T568B_ORDER = [
+        { code: "Б-О", color: "#fb923c" },
+        { code: "О", color: "#ea580c" },
+        { code: "Б-З", color: "#4ade80" },
+        { code: "С", color: "#3b82f6" },
+        { code: "Б-С", color: "#93c5fd" },
+        { code: "З", color: "#16a34a" },
+        { code: "Б-К", color: "#a16207" },
+        { code: "К", color: "#78350f" }
+      ];
+
+      /* =====================================================================
+         СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+         ===================================================================== */
+      const createDefaultPcState = () => ({
+        cpu: PC_PARTS.cpu[1].id,
+        mobo: PC_PARTS.mobo[0].id,
+        ram: PC_PARTS.ram[0].id,
+        gpu: PC_PARTS.gpu[2].id,
+        psu: PC_PARTS.psu[1].id,
+        case: PC_PARTS.case[0].id,
+        mounted: { cpu: false, ramA2: false, ramB2: false, gpu: false },
+        rgbIndex: 0,
+        glassOpen: false,
+        angleMode: 0, // 0 — фронтальная перспектива, 1 — левый ракурс, 2 — правый ракурс
+        dragOffsetX: 0,
+        dragOffsetY: 0,
+        benchLog: "Потяни сцену для поворота угла обзора или нажми на слоты для установки деталей."
+      });
+
+      const state = {
+        mode: "quiz",
+        soundEnabled: true,
+        quiz: {
+          current: 0,
+          selected: Array(QUESTIONS.length).fill(null),
+          showHint: Array(QUESTIONS.length).fill(false),
+          finished: false
+        },
+        pc: createDefaultPcState(),
+        sim: {
+          submode: "mobo",
+          moboIdx: 0,
+          moboPicked: null,
+          wirePicked: [],
+          wireChecked: null
+        }
+      };
+
+      const workspace = document.getElementById("workspace");
+      const topicStrip = document.getElementById("topicStrip");
+      const scoreBadge = document.getElementById("quizScoreBadge");
+      const soundBtn = document.getElementById("soundBtn");
+      const resetBtn = document.getElementById("resetBtn");
+
+      let audioCtx = null;
+
+      function playTone(type) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          const now = audioCtx.currentTime;
+
+          if (type === "ok") {
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(780, now + 0.14);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.start(now);
+            osc.stop(now + 0.16);
+          } else if (type === "err") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(160, now + 0.18);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+            osc.start(now);
+            osc.stop(now + 0.19);
+          } else {
+            osc.frequency.setValueAtTime(420, now);
+            gain.gain.setValueAtTime(0.04, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.start(now);
+            osc.stop(now + 0.06);
+          }
+        } catch (_) {}
+      }
+
+      function updateScoreBadge() {
+        const correct = QUESTIONS.reduce((sum, q, idx) => sum + (state.quiz.selected[idx] === q.answer ? 1 : 0), 0);
+        if (scoreBadge) scoreBadge.textContent = `Баллы квиза: ${correct}/${QUESTIONS.length}`;
+      }
+
+      function syncChrome() {
+        updateScoreBadge();
+        document.querySelectorAll("[data-mode]").forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.mode === state.mode);
+        });
+        if (topicStrip) {
+          topicStrip.style.display = state.mode === "quiz" ? "grid" : "none";
+        }
+        document.querySelectorAll("[data-qindex]").forEach((tile) => {
+          const idx = Number(tile.dataset.qindex);
+          tile.classList.toggle(
+            "is-active",
+            !state.quiz.finished && state.quiz.current >= idx && state.quiz.current < idx + 2
+          );
+        });
+      }
+
+      function render(animate = true) {
+        if (!workspace) return;
+        syncChrome();
+        if (state.mode === "quiz") renderQuiz(animate);
+        else if (state.mode === "pc") renderPcBuilder(animate);
+        else renderSimulator(animate);
+      }
+
+      /* =====================================================================
+         РАЗДЕЛ 01: ТЕСТ-КВИЗ
+         ===================================================================== */
+      function renderQuiz(animate) {
+        if (state.quiz.finished) {
+          const correctCount = QUESTIONS.reduce((sum, q, idx) => sum + (state.quiz.selected[idx] === q.answer ? 1 : 0), 0);
+          const pct = Math.round((correctCount / QUESTIONS.length) * 100);
+          let verdict = "Отличный результат — база по информатике усвоена уверенно.";
+          if (pct < 50) verdict = "Есть пробелы — просмотри разбор ошибок и попробуй ещё раз.";
+          else if (pct < 85) verdict = "Хороший уровень — осталось закрыть пару деталей.";
+
+          workspace.innerHTML = `
+            <div class="result-center fade-in">
+              <div class="score-circle">${correctCount}/${QUESTIONS.length}</div>
+              <h2 class="section-heading" style="margin-bottom:6px;">Точность: ${pct}%</h2>
+              <p style="color:var(--text-dim);font-size:14.5px;">${verdict}</p>
+              <div class="review-stack">
+                ${QUESTIONS.map((q, i) => {
+                  const chosen = state.quiz.selected[i];
+                  const ok = chosen === q.answer;
+                  const chosenLabel = chosen !== null ? q.options[chosen] : "Без ответа";
+                  return `
+                    <div class="review-card">
+                      <strong style="display:block;margin-bottom:4px;">${i + 1}. ${q.question}</strong>
+                      <span style="color:${ok ? "var(--ok-fg)" : "var(--err-fg)"}">Ваш ответ: ${chosenLabel}</span>
+                      ${!ok ? `<div style="color:var(--ok-fg);margin-top:2px;">Правильно: ${q.options[q.answer]}</div>` : ""}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+              <button class="pill-btn pill-btn--solid" type="button" data-action="retry-quiz">Пройти заново</button>
+            </div>
+          `;
+          return;
+        }
+
+        const q = QUESTIONS[state.quiz.current];
+        const answeredCount = state.quiz.selected.filter((v) => v !== null).length;
+        const pct = Math.round(
+          ((state.quiz.current + (state.quiz.selected[state.quiz.current] !== null ? 1 : 0)) / QUESTIONS.length) * 100
+        );
+        const chosen = state.quiz.selected[state.quiz.current];
+        const hasAnswered = chosen !== null;
+        const keys = ["A", "B", "C", "D"];
+
+        let notice = "";
+        if (hasAnswered) {
+          const ok = chosen === q.answer;
+          notice = `<div class="notice-box ${ok ? "notice-box--ok" : "notice-box--err"}"><strong>${ok ? "Верно." : "Неверно."}</strong> ${q.explain}</div>`;
+        } else if (state.quiz.showHint[state.quiz.current]) {
+          notice = `<div class="notice-box notice-box--info"><strong>Подсказка:</strong> ${q.hint}</div>`;
+        }
+
+        workspace.innerHTML = `
+          <div class="${animate ? "fade-in" : ""}">
+            <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-dim);">
+              <span>Вопрос ${state.quiz.current + 1} из ${QUESTIONS.length}</span>
+              <span>Отвечено: ${answeredCount}/${QUESTIONS.length}</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" style="width:${pct}%"></div></div>
+            <div class="q-layout">
+              <div class="q-art"><span class="font-mono text-[22px] font-bold text-slate-200">${q.art}</span></div>
+              <div>
+                <span class="badge-tag">${q.topic}</span>
+                <h2 class="section-heading">${q.question}</h2>
+              </div>
+            </div>
+            <div class="choices-list">
+              ${q.options.map((opt, idx) => {
+                let cls = "choice-btn";
+                if (hasAnswered) {
+                  if (idx === q.answer) cls += " is-right";
+                  else if (idx === chosen) cls += " is-wrong";
+                }
+                return `
+                  <button class="${cls}" type="button" data-qopt="${idx}" ${hasAnswered ? "disabled" : ""}>
+                    <span class="choice-key">${keys[idx]}</span>
+                    <span>${opt}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            ${notice}
+            <div class="action-bar">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="pill-btn" type="button" data-action="prev-q" ${state.quiz.current === 0 ? "disabled" : ""}>Назад</button>
+                <button class="pill-btn" type="button" data-action="hint-q" ${hasAnswered ? "disabled" : ""}>Подсказка</button>
+              </div>
+              <button class="pill-btn pill-btn--solid" type="button" data-action="next-q">${state.quiz.current === QUESTIONS.length - 1 ? "Завершить" : "Далее"}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      /* =====================================================================
+         РАЗДЕЛ 02: 3D-ПЕРСПЕКТИВНЫЙ КОНСТРУКТОР ПК
+         ===================================================================== */
+      function getRigTransformString() {
+        const presets = [
+          { rotY: -10, rotX: 5 },
+          { rotY: 16, rotX: 7 },
+          { rotY: -22, rotX: 4 }
+        ];
+        const base = presets[state.pc.angleMode % presets.length];
+        const yaw = Math.max(-34, Math.min(34, base.rotY + state.pc.dragOffsetX * 0.25));
+        const pitch = Math.max(-14, Math.min(18, base.rotX - state.pc.dragOffsetY * 0.18));
+        return `rotateY(${yaw.toFixed(1)}deg) rotateX(${pitch.toFixed(1)}deg)`;
+      }
+
+      function attachViewportDrag(rigEl) {
+        const viewport = document.getElementById("pcViewport3d");
+        if (!viewport || !rigEl) return;
+
+        let dragging = false;
+        let startX = 0;
+        let startY = 0;
+        let originX = state.pc.dragOffsetX;
+        let originY = state.pc.dragOffsetY;
+
+        const onPointerDown = (e) => {
+          if (e.target.closest("button")) return;
+          dragging = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          originX = state.pc.dragOffsetX;
+          originY = state.pc.dragOffsetY;
+          viewport.setPointerCapture?.(e.pointerId);
+        };
+
+        const onPointerMove = (e) => {
+          if (!dragging) return;
+          state.pc.dragOffsetX = originX + (e.clientX - startX);
+          state.pc.dragOffsetY = originY + (e.clientY - startY);
+          rigEl.style.transform = getRigTransformString();
+        };
+
+        const onPointerUp = () => {
+          dragging = false;
+        };
+
+        viewport.addEventListener("pointerdown", onPointerDown);
+        viewport.addEventListener("pointermove", onPointerMove);
+        viewport.addEventListener("pointerup", onPointerUp);
+        viewport.addEventListener("pointercancel", onPointerUp);
+      }
+
+      function renderPcBuilder(animate) {
+        const cpu = PC_PARTS.cpu.find((x) => x.id === state.pc.cpu);
+        const mobo = PC_PARTS.mobo.find((x) => x.id === state.pc.mobo);
+        const ram = PC_PARTS.ram.find((x) => x.id === state.pc.ram);
+        const gpu = PC_PARTS.gpu.find((x) => x.id === state.pc.gpu);
+        const psu = PC_PARTS.psu.find((x) => x.id === state.pc.psu);
+        const pcCase = PC_PARTS.case.find((x) => x.id === state.pc.case);
+        const rgb = RGB_THEMES[state.pc.rgbIndex % RGB_THEMES.length];
+
+        const totalPrice = cpu.price + mobo.price + ram.price + gpu.price + psu.price + pcCase.price;
+        const estTdp = cpu.tdp + mobo.tdp + ram.tdp + gpu.tdp + 35;
+        const recWatts = Math.ceil((estTdp * 1.35) / 50) * 50;
+        const benchScore = Math.round((cpu.score3d * 0.42) + (gpu.score3d * 0.58));
+
+        const socketOk = cpu.socket === mobo.socket;
+        const ramOk = mobo.ram === ram.ram;
+        const psuOk = psu.watts >= recWatts;
+        const compatibleAll = socketOk && ramOk && psuOk;
+        const mountedCount = Object.values(state.pc.mounted).filter(Boolean).length;
+
+        const makeSelect = (key, label, list) => `
+          <div class="field-block">
+            <label class="field-label" for="pc_${key}">${label}</label>
+            <select class="field-select" id="pc_${key}" data-pcpart="${key}">
+              ${list.map((item) => `
+                <option value="${item.id}" ${state.pc[key] === item.id ? "selected" : ""}>
+                  ${item.name} — ${item.price.toLocaleString("ru-RU")} ₽
+                </option>
+              `).join("")}
+            </select>
+          </div>
+        `;
+
+        workspace.innerHTML = `
+          <div class="${animate ? "fade-in" : ""}">
+            <span class="badge-tag">3D-визуализатор и стенд монтажа</span>
+            <h2 class="section-heading" style="margin-bottom:16px;">Сборка ПК: ракурс корпуса, слоты и совместимость</h2>
+
+            <div class="pc-layout">
+              <div>
+                ${makeSelect("cpu", "Процессор (CPU)", PC_PARTS.cpu)}
+                ${makeSelect("mobo", "Материнская плата", PC_PARTS.mobo)}
+                ${makeSelect("ram", "Оперативная память (RAM)", PC_PARTS.ram)}
+                ${makeSelect("gpu", "Видеокарта (GPU)", PC_PARTS.gpu)}
+                ${makeSelect("psu", "Блок питания (PSU)", PC_PARTS.psu)}
+                ${makeSelect("case", "Корпус", PC_PARTS.case)}
+              </div>
+
+              <div class="bench-card" style="--accent-rgb:${rgb.color};--accent-glow:${rgb.glow};">
+                <div class="build-topbar">
+                  <strong style="font-size:13px;">Слоты в корпусе (${mountedCount}/4)</strong>
+                  <button class="pill-btn" style="padding:6px 12px;min-height:34px;font-size:12px;" type="button" data-action="mount-all">Вставить всё</button>
+                </div>
+
+                <!-- Верхняя статусная полоса в стиле референса -->
+                <div class="build-status-strip">
+                  <span class="status-chip">${totalPrice.toLocaleString("ru-RU")} ₽</span>
+                  <span class="status-chip ${compatibleAll ? "status-chip--ok" : "status-chip--warn"}">
+                    ${compatibleAll ? "Compatible" : "Check Parts"}
+                  </span>
+                  <span class="status-chip">${recWatts}W</span>
+                  <span class="status-chip">3DMark ${benchScore.toLocaleString("ru-RU")}</span>
+                </div>
+
+                <!-- 3D-перспективная сцена корпуса с сеткой пола и перетаскиванием -->
+                <div class="stage-3d-viewport" id="pcViewport3d" title="Потяните для поворота камеры">
+                  <div class="stage-3d-floor"></div>
+                  <div class="stage-3d-rig" id="pcRig3d" style="transform:${getRigTransformString()};">
+                    <div class="pc-chassis-3d ${state.pc.glassOpen ? "is-glass-open" : ""}">
+                      <div class="top-fans-bar">
+                        <div class="fan-ring">FAN 1</div>
+                        <div class="fan-ring">FAN 2</div>
+                        <div class="fan-ring">FAN 3</div>
+                      </div>
+
+                      <div class="chassis-interior">
+                        <div class="upper-hw-row">
+                          <button class="hw-slot ${state.pc.mounted.cpu ? "is-mounted" : ""}" type="button" data-slotmount="cpu">
+                            <span>${state.pc.mounted.cpu ? "CPU ✓" : "CPU Socket"}</span>
+                            <small style="opacity:0.8;font-size:10px;">${cpu.socket}</small>
+                          </button>
+                          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+                            <button class="hw-slot ${state.pc.mounted.ramA2 ? "is-mounted" : ""}" type="button" data-slotmount="ramA2">
+                              <span>A2</span>
+                              <small style="font-size:9.5px;">${state.pc.mounted.ramA2 ? "RAM ✓" : "DIMM"}</small>
+                            </button>
+                            <button class="hw-slot ${state.pc.mounted.ramB2 ? "is-mounted" : ""}" type="button" data-slotmount="ramB2">
+                              <span>B2</span>
+                              <small style="font-size:9.5px;">${state.pc.mounted.ramB2 ? "RAM ✓" : "DIMM"}</small>
+                            </button>
+                          </div>
+                        </div>
+
+                        <button class="gpu-shroud-slot ${state.pc.mounted.gpu ? "is-mounted" : ""}" type="button" data-slotmount="gpu">
+                          <span>${state.pc.mounted.gpu ? `GPU ✓ • ${gpu.name}` : "PCIe x16 — нажми для вставки GPU"}</span>
+                        </button>
+                      </div>
+
+                      <div class="psu-shroud-bar">
+                        <span>${pcCase.name}</span>
+                        <span>${psu.watts}W</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Быстрые переключатели Case / RGB / View -->
+                <div class="stage-dock-bar">
+                  <button class="dock-btn ${state.pc.glassOpen ? "is-on" : ""}" type="button" data-action="toggle-case">
+                    <span>Case: ${state.pc.glassOpen ? "Open" : "Glass"}</span>
+                  </button>
+                  <button class="dock-btn is-on" type="button" data-action="cycle-rgb">
+                    <span class="wire-swatch" style="background:${rgb.color};"></span>
+                    <span>RGB: ${rgb.label}</span>
+                  </button>
+                  <button class="dock-btn" type="button" data-action="cycle-view">
+                    <span>View #${state.pc.angleMode + 1}</span>
+                  </button>
+                </div>
+
+                <div class="notice-box notice-box--info" style="margin:0 0 12px;font-size:12.5px;padding:10px 12px;">${state.pc.benchLog}</div>
+                <div class="stat-row"><span style="color:var(--text-dim);">Стоимость сборки</span><strong>${totalPrice.toLocaleString("ru-RU")} ₽</strong></div>
+                <div class="stat-row"><span style="color:var(--text-dim);">Нагрузка / Рекомендуемый БП</span><strong>~${estTdp} Вт / ${recWatts} Вт</strong></div>
+
+                <div class="compat-stack">
+                  <div class="compat-note ${socketOk ? "compat-note--ok" : "compat-note--err"}">
+                    ${socketOk ? `Сокет совпадает: ${cpu.socket}` : `Сокет не подходит: CPU ${cpu.socket} ≠ плата ${mobo.socket}`}
+                  </div>
+                  <div class="compat-note ${ramOk ? "compat-note--ok" : "compat-note--err"}">
+                    ${ramOk ? `Память совместима: ${ram.ram}` : `Память не подходит: плата ${mobo.ram} ≠ ОЗУ ${ram.ram}`}
+                  </div>
+                  <div class="compat-note ${psuOk ? "compat-note--ok" : "compat-note--err"}">
+                    ${psuOk ? `БП ${psu.watts} Вт достаточен` : `БП ${psu.watts} Вт меньше рекомендуемых ${recWatts} Вт`}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        attachViewportDrag(document.getElementById("pcRig3d"));
+      }
+
+      /* =====================================================================
+         РАЗДЕЛ 03: СИМУЛЯТОР УЗЛОВ ПЛАТЫ И ОБЖИМА КАБЕЛЯ T568B
+         ===================================================================== */
+      function renderSimulator(animate) {
+        const isMobo = state.sim.submode === "mobo";
+        workspace.innerHTML = `
+          <div class="${animate ? "fade-in" : ""}">
+            <span class="badge-tag">Интерактивный практикум</span>
+            <h2 class="section-heading" style="margin-bottom:14px;">Симулятор устройства ПК и сетей</h2>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+              <button class="pill-btn ${isMobo ? "pill-btn--solid" : ""}" type="button" data-subsim="mobo">Материнская плата</button>
+              <button class="pill-btn ${!isMobo ? "pill-btn--solid" : ""}" type="button" data-subsim="cable">Обжим кабеля T568B</button>
+            </div>
+            <div id="simMount"></div>
+          </div>
+        `;
+
+        const simMount = document.getElementById("simMount");
+        if (!simMount) return;
+
+        if (isMobo) {
+          const task = MOBO_TASKS[state.sim.moboIdx];
+          const zones = [
+            { id: "cpu", label: "CPU + VRM", style: "top:12%;left:22%;width:32%;height:28%;" },
+            { id: "ram", label: "RAM DIMM", style: "top:12%;left:59%;width:22%;height:34%;" },
+            { id: "pcie", label: "PCIe x16", style: "top:56%;left:14%;width:58%;height:14%;" },
+            { id: "m2", label: "M.2 NVMe", style: "top:76%;left:20%;width:46%;height:13%;" }
+          ];
+          let fb = "";
+          if (state.sim.moboPicked) {
+            const ok = state.sim.moboPicked === task.target;
+            fb = `<div class="notice-box ${ok ? "notice-box--ok" : "notice-box--err"}"><strong>${ok ? "Точно!" : "Мимо."}</strong> ${task.explain}</div>`;
+          }
+          simMount.innerHTML = `
+            <p style="color:var(--text-dim);font-size:14px;margin-bottom:12px;">Задание ${state.sim.moboIdx + 1} из ${MOBO_TASKS.length}: <strong style="color:var(--text-main);">${task.prompt}</strong></p>
+            <div class="mobo-sim-box">
+              ${zones.map((z) => {
+                const extra = state.sim.moboPicked === z.id && z.id === task.target ? "is-mounted" : "";
+                const wrongStyle = state.sim.moboPicked === z.id && z.id !== task.target ? "background:var(--err-bg);border-color:var(--err-border);color:var(--err-fg);" : "";
+                return `<button class="hw-slot ${extra}" type="button" data-mobozone="${z.id}" style="${z.style}${wrongStyle}">${z.label}</button>`;
+              }).join("")}
+            </div>
+            ${fb}
+            <div class="action-bar">
+              <span style="font-size:13px;color:var(--text-dim);">Нажми по нужной зоне на схеме платы</span>
+              <button class="pill-btn pill-btn--solid" type="button" data-action="next-mobo">${state.sim.moboIdx === MOBO_TASKS.length - 1 ? "Сначала" : "Следующее задание"}</button>
+            </div>
+          `;
+        } else {
+          const picked = state.sim.wirePicked.map((code) => T568B_ORDER.find((w) => w.code === code));
+          let fb = "";
+          if (state.sim.wireChecked !== null) {
+            fb = `<div class="notice-box ${state.sim.wireChecked ? "notice-box--ok" : "notice-box--err"}">${state.sim.wireChecked ? "<strong>Отлично!</strong> Порядок T568B верный: Б-О, О, Б-З, С, Б-С, З, Б-К, К." : "<strong>Ошибка распиновки.</strong> Верный порядок T568B: Б-О → О → Б-З → С → Б-С → З → Б-К → К."}</div>`;
+          }
+          simMount.innerHTML = `
+            <p style="color:var(--text-dim);font-size:14px;margin-bottom:12px;">Собери порядок жил с 1-го по 8-й пин по стандарту <strong style="color:var(--text-main);">T568B</strong>:</p>
+            <div class="wire-row">
+              ${T568B_ORDER.map((w) => `
+                <button class="wire-btn" type="button" data-wirecode="${w.code}" ${state.sim.wirePicked.includes(w.code) ? "disabled" : ""}>
+                  <span class="wire-swatch" style="background:${w.color}"></span>
+                  <span>${w.code}</span>
+                </button>
+              `).join("")}
+            </div>
+            <div style="font-size:12.5px;color:var(--text-dim);margin-bottom:8px;">Выбрано жил: ${picked.length}/8</div>
+            <div class="wire-row">
+              ${picked.length
+                ? picked.map((w, idx) => `
+                  <span class="wire-btn" style="cursor:default;">
+                    <span>${idx + 1}.</span>
+                    <span class="wire-swatch" style="background:${w.color}"></span>
+                    <span>${w.code}</span>
+                  </span>
+                `).join("")
+                : `<span style="font-size:13px;color:var(--text-dim);">Нажми на жилы выше, чтобы собрать последовательность</span>`}
+            </div>
+            ${fb}
+            <div class="action-bar">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="pill-btn" type="button" data-action="clear-wires">Очистить</button>
+                <button class="pill-btn" type="button" data-action="fill-t568b">Подставить T568B</button>
+              </div>
+              <button class="pill-btn pill-btn--solid" type="button" data-action="check-wires" ${picked.length !== 8 ? "disabled" : ""}>Проверить обжим</button>
+            </div>
+          `;
+        }
+      }
+
+      /* =====================================================================
+         СБРОС И ДЕЛЕГИРОВАННЫЕ ОБРАБОТЧИКИ СОБЫТИЙ
+         ===================================================================== */
+      function resetQuiz() {
+        state.quiz.current = 0;
+        state.quiz.selected = Array(QUESTIONS.length).fill(null);
+        state.quiz.showHint = Array(QUESTIONS.length).fill(false);
+        state.quiz.finished = false;
+      }
+
+      function resetCurrentMode() {
+        playTone("tap");
+        if (state.mode === "quiz") {
+          resetQuiz();
+        } else if (state.mode === "pc") {
+          state.pc = createDefaultPcState();
+        } else {
+          state.sim.moboIdx = 0;
+          state.sim.moboPicked = null;
+          state.sim.wirePicked = [];
+          state.sim.wireChecked = null;
+        }
+        render(true);
+      }
+
+      document.addEventListener("click", (e) => {
+        const modeBtn = e.target.closest("[data-mode]");
+        if (modeBtn) {
+          state.mode = modeBtn.dataset.mode;
+          playTone("tap");
+          render(true);
+          return;
+        }
+
+        const topicBtn = e.target.closest("[data-qindex]");
+        if (topicBtn) {
+          state.mode = "quiz";
+          state.quiz.finished = false;
+          state.quiz.current = Number(topicBtn.dataset.qindex);
+          playTone("tap");
+          render(true);
+          return;
+        }
+
+        const optBtn = e.target.closest("[data-qopt]");
+        if (optBtn && !optBtn.disabled) {
+          const idx = Number(optBtn.dataset.qopt);
+          state.quiz.selected[state.quiz.current] = idx;
+          playTone(idx === QUESTIONS[state.quiz.current].answer ? "ok" : "err");
+          render(false);
+          return;
+        }
+
+        const slotBtn = e.target.closest("[data-slotmount]");
+        if (slotBtn) {
+          const slot = slotBtn.dataset.slotmount;
+          state.pc.mounted[slot] = !state.pc.mounted[slot];
+          const cpu = PC_PARTS.cpu.find((x) => x.id === state.pc.cpu);
+          const ram = PC_PARTS.ram.find((x) => x.id === state.pc.ram);
+          const gpu = PC_PARTS.gpu.find((x) => x.id === state.pc.gpu);
+          const names = {
+            cpu: cpu.name,
+            ramA2: `${ram.name} (A2)`,
+            ramB2: `${ram.name} (B2)`,
+            gpu: gpu.name
+          };
+          state.pc.benchLog = state.pc.mounted[slot]
+            ? `Установлено: ${names[slot]}.`
+            : `Снято: ${names[slot]}.`;
+          playTone(state.pc.mounted[slot] ? "ok" : "tap");
+          render(false);
+          return;
+        }
+
+        const subSimBtn = e.target.closest("[data-subsim]");
+        if (subSimBtn) {
+          state.sim.submode = subSimBtn.dataset.subsim;
+          playTone("tap");
+          render(false);
+          return;
+        }
+
+        const moboZoneBtn = e.target.closest("[data-mobozone]");
+        if (moboZoneBtn) {
+          const picked = moboZoneBtn.dataset.mobozone;
+          state.sim.moboPicked = picked;
+          playTone(picked === MOBO_TASKS[state.sim.moboIdx].target ? "ok" : "err");
+          render(false);
+          return;
+        }
+
+        const wireBtn = e.target.closest("[data-wirecode]");
+        if (wireBtn && !wireBtn.disabled && state.sim.wirePicked.length < 8) {
+          state.sim.wirePicked.push(wireBtn.dataset.wirecode);
+          state.sim.wireChecked = null;
+          playTone("tap");
+          render(false);
+          return;
+        }
+
+        const actBtn = e.target.closest("[data-action]");
+        if (actBtn) {
+          const act = actBtn.dataset.action;
+          if (act === "prev-q" && state.quiz.current > 0) {
+            state.quiz.current -= 1;
+            playTone("tap");
+            render(true);
+          } else if (act === "hint-q") {
+            state.quiz.showHint[state.quiz.current] = true;
+            playTone("tap");
+            render(false);
+          } else if (act === "next-q") {
+            playTone("tap");
+            if (state.quiz.current < QUESTIONS.length - 1) {
+              state.quiz.current += 1;
+              render(true);
+            } else {
+              state.quiz.finished = true;
+              render(true);
+            }
+          } else if (act === "retry-quiz") {
+            resetQuiz();
+            playTone("tap");
+            render(true);
+          } else if (act === "mount-all") {
+            state.pc.mounted = { cpu: true, ramA2: true, ramB2: true, gpu: true };
+            state.pc.benchLog = "Все основные компоненты смонтированы в слоты корпуса.";
+            playTone("ok");
+            render(false);
+          } else if (act === "toggle-case") {
+            state.pc.glassOpen = !state.pc.glassOpen;
+            state.pc.benchLog = state.pc.glassOpen
+              ? "Боковая панель снята — открытый доступ к внутренностям корпуса."
+              : "Боковая стеклянная панель закрыта.";
+            playTone("tap");
+            render(false);
+          } else if (act === "cycle-rgb") {
+            state.pc.rgbIndex = (state.pc.rgbIndex + 1) % RGB_THEMES.length;
+            const theme = RGB_THEMES[state.pc.rgbIndex];
+            state.pc.benchLog = `Подсветка вентиляторов и кожуха переключена на ${theme.label}.`;
+            playTone("tap");
+            render(false);
+          } else if (act === "cycle-view") {
+            state.pc.angleMode = (state.pc.angleMode + 1) % 3;
+            state.pc.dragOffsetX = 0;
+            state.pc.dragOffsetY = 0;
+            state.pc.benchLog = `Выбран ракурс перспективы #${state.pc.angleMode + 1}.`;
+            playTone("tap");
+            render(false);
+          } else if (act === "next-mobo") {
+            state.sim.moboIdx = (state.sim.moboIdx + 1) % MOBO_TASKS.length;
+            state.sim.moboPicked = null;
+            playTone("tap");
+            render(false);
+          } else if (act === "clear-wires") {
+            state.sim.wirePicked = [];
+            state.sim.wireChecked = null;
+            playTone("tap");
+            render(false);
+          } else if (act === "fill-t568b") {
+            state.sim.wirePicked = T568B_ORDER.map((w) => w.code);
+            state.sim.wireChecked = true;
+            playTone("ok");
+            render(false);
+          } else if (act === "check-wires") {
+            const expected = T568B_ORDER.map((w) => w.code);
+            const ok = expected.every((c, idx) => state.sim.wirePicked[idx] === c);
+            state.sim.wireChecked = ok;
+            playTone(ok ? "ok" : "err");
+            render(false);
+          }
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        const sel = e.target.closest("[data-pcpart]");
+        if (sel) {
+          state.pc[sel.dataset.pcpart] = sel.value;
+          state.pc.benchLog = "Комплектующие обновлены — проверь слоты и совместимость.";
+          playTone("tap");
+          render(false);
+        }
+      });
+
+      if (soundBtn) {
+        soundBtn.addEventListener("click", () => {
+          state.soundEnabled = !state.soundEnabled;
+          soundBtn.setAttribute("aria-pressed", String(state.soundEnabled));
+          soundBtn.textContent = state.soundEnabled ? "Звук: вкл" : "Звук: выкл";
+          if (state.soundEnabled) playTone("tap");
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", resetCurrentMode);
+      }
+
+      render(true);
+    })();
+  </script>
+</body>
+</html>
